@@ -5,27 +5,43 @@
 
 USE bluebikes;
 
-WITH neighborhood_comparison AS (
-    SELECT n.neighborhood_name,
-           AVG(CASE WHEN s.station_cohort = 'after_sep_2025' THEN s.avg_daily_trips END) AS new_avg,
-           AVG(CASE WHEN s.station_cohort = 'before_jul_2025' THEN s.avg_daily_trips END) AS established_avg
+SELECT n.neighborhood_name AS area,
+       ROUND(new_stations.new_avg, 2) AS new_avg_daily_trips,
+       ROUND(old_stations.established_avg, 2) AS established_avg_daily_trips,
+       ROUND(new_stations.new_avg / old_stations.established_avg, 2) AS new_to_established_ratio
+FROM (
+    SELECT s.neighborhood_id, AVG(s.avg_daily_trips) AS new_avg
     FROM v_station_active s
-    JOIN neighborhood n ON n.neighborhood_id = s.neighborhood_id
     WHERE s.municipality = 'Boston'
-    GROUP BY n.neighborhood_id, n.neighborhood_name
-    HAVING new_avg IS NOT NULL AND established_avg IS NOT NULL
-)
-SELECT neighborhood_name AS area,
-       ROUND(new_avg, 2) AS new_avg_daily_trips,
-       ROUND(established_avg, 2) AS established_avg_daily_trips,
-       ROUND(new_avg / established_avg, 2) AS new_to_established_ratio
-FROM neighborhood_comparison
+      AND s.station_cohort = 'after_sep_2025'
+    GROUP BY s.neighborhood_id
+) AS new_stations
+JOIN (
+    SELECT s.neighborhood_id, AVG(s.avg_daily_trips) AS established_avg
+    FROM v_station_active s
+    WHERE s.municipality = 'Boston'
+      AND s.station_cohort = 'before_jul_2025'
+    GROUP BY s.neighborhood_id
+) AS old_stations
+  ON new_stations.neighborhood_id = old_stations.neighborhood_id
+JOIN neighborhood n ON n.neighborhood_id = new_stations.neighborhood_id
+
 UNION ALL
+
 SELECT 'Overall Boston' AS area,
-       ROUND(AVG(CASE WHEN station_cohort = 'after_sep_2025' THEN avg_daily_trips END), 2),
-       ROUND(AVG(CASE WHEN station_cohort = 'before_jul_2025' THEN avg_daily_trips END), 2),
-       ROUND(AVG(CASE WHEN station_cohort = 'after_sep_2025' THEN avg_daily_trips END) /
-             AVG(CASE WHEN station_cohort = 'before_jul_2025' THEN avg_daily_trips END), 2)
-FROM v_station_active
-WHERE municipality = 'Boston'
-ORDER BY area;
+       ROUND((SELECT AVG(s.avg_daily_trips)
+              FROM v_station_active s
+              WHERE s.municipality = 'Boston'
+                AND s.station_cohort = 'after_sep_2025'), 2) AS new_avg_daily_trips,
+       ROUND((SELECT AVG(s.avg_daily_trips)
+              FROM v_station_active s
+              WHERE s.municipality = 'Boston'
+                AND s.station_cohort = 'before_jul_2025'), 2) AS established_avg_daily_trips,
+       ROUND((SELECT AVG(s.avg_daily_trips)
+              FROM v_station_active s
+              WHERE s.municipality = 'Boston'
+                AND s.station_cohort = 'after_sep_2025') /
+             (SELECT AVG(s.avg_daily_trips)
+              FROM v_station_active s
+              WHERE s.municipality = 'Boston'
+                AND s.station_cohort = 'before_jul_2025'), 2) AS new_to_established_ratio;
