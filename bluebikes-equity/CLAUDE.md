@@ -47,12 +47,12 @@ Views (built, see clean_views.sql comments for every column):
 ## Per-question plan
 1. Residents per station vs income: neighborhood LEFT JOIN v_station_active (so 0-station neighborhoods still show) joined to neighborhood_demographics. Exclude Harbor Islands.
 2. Share of trips starting or ending near the T: v_trip_clean with EXISTS subqueries on station_mbta_access joined to mbta_stop where has_rapid_transit = 1. Report all trips and Boston-only.
-3. High ridership stations with no protected lane nearby but recent crashes: Boston stations in the top ridership quartile from v_station_ridership, nearest_protected_lane_m > 100, joined to v_recent_crash where nearest_station_m <= 150. Good candidate for a stored procedure that takes the distance thresholds as parameters.
+3. Crash risk per trip by neighborhood (queries/q3_safety_by_neighborhood.sql): crashes since 2023 within 400m of a station, counted in the nearest station's neighborhood, per 10k full-data trips, next to protected lane coverage and income. Neighborhoods under 5,000 trips excluded. The station-level version (busy stations with no protected lane within 100m but crashes within 150m) is the stored procedure sp_safety_gaps in procedures.sql, submitted as extra credit, not as a separate query. Busy stations with a protected lane nearby have as many crashes, so don't claim missing lanes cause crashes.
 4. E-bike usage by neighborhood and trip length: v_trip_clean, Boston start stations only, exclude round trips, group by neighborhood and distance bucket, report percent e-bike.
 5. New vs older stations: station_cohort is based on Jul to Sep 2025 trips (a station needs 5+ trips to count as present). before_jul_2025 = 557, aug_sep_2025 = 24 (opened during summer 2025, about a year old), after_sep_2025 = 41 (weren't there at all a year ago, is_new_station = 1), inactive = 14 (no 2026 trips, exclude). Compare avg_daily_trips across cohorts, ideally within the same neighborhood. avg_daily_trips comes from the FULL trip data and accounts for stations that opened partway through the window, so use it instead of counting the sample. No 2025 station IDs disappeared, so moved stations weren't an issue. Neighborhood-level comparisons have small counts (1 to 4 new stations each), so frame them as patterns.
 
 ## Conventions
 - Table and column names are lowercase snake_case and match the CSV headers
-- One query per file in queries/, named q1_short_name.sql, following queries/q_template.sql
+- One query per file in queries/, named q1_short_name.sql
 - Every query starts with comments: title, the question in plain English, owner, notes
 - Test every query on a fresh load (schema.sql then load.sql then clean_views.sql) before it goes in the PDF

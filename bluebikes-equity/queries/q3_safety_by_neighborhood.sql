@@ -1,4 +1,4 @@
--- Query 3b: Bike crash risk per trip by neighborhood
+-- Query 3: Bike crash risk per trip by neighborhood
 -- Question: In which Boston neighborhoods do Bluebikes riders face the most bike crashes per trip, and how does that relate to income and protected lane coverage?
 -- Owner: Rachel Chertok
 -- Notes: Crashes are bike crashes since 2023 within 400m of a station, counted in the neighborhood of their closest station. Trips are full-data Jul to Sep 2026 starts + ends.

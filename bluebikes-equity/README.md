@@ -51,7 +51,7 @@ mysql -u root -p -e "SET GLOBAL local_infile = 1;"
 | station_mbta_access | MBTA stops within 400m of a station | 6,512 |
 | crash | Vision Zero bike crashes, 2015 to Oct 2026 | 4,128 |
 
-## Things to keep in mind when writing queries
+## Data notes
 
 - Neighborhoods, bike lanes, and crashes only cover Boston, so filter to `municipality = 'Boston'` for anything about equity, lanes, or safety.
 - Station `X32999` is a Bluebikes depot, not a real station. Leave it out of ridership numbers.
@@ -60,9 +60,28 @@ mysql -u root -p -e "SET GLOBAL local_infile = 1;"
 - Crash `nearest_station_id` uses today's stations, so stick to recent years (2023+) when matching crashes to stations.
 - The bike lane file is the 2022 version, so newer lanes are missing.
 
-## Queries
+## What's in this folder
 
-Put each query in `queries/` as its own file (`q1_station_access.sql`, etc.). Copy `q_template.sql` to start. Every query needs the English question as a comment above it, and we paste the output under it in the final PDF.
+| File | What it does |
+|---|---|
+| schema.sql | creates the bluebikes database and its 12 tables |
+| load.sql | loads the CSVs in data/ and prints a row count per table |
+| clean_views.sql | the cleaning, done as views so the raw tables stay untouched |
+| validate_views.sql | checks on the views; every row should show result = expected |
+| procedures.sql | stored procedure sp_safety_gaps (extra credit) |
+| queries/ | the six queries, one per file, each with its question as a comment |
+| Bluebikes_Queries_and_Output.pdf | every query with its SQL and output, plus the stored procedure |
+
+Queries:
+
+1. q1_residents_per_station.sql: which neighborhoods have the most residents per station, next to income
+2. q2_mbta_connections.sql: what share of trips start or end near rapid transit
+3. q3_safety_by_neighborhood.sql: bike crashes per 10,000 trips by neighborhood, next to protected lane coverage and income
+4. q4_ebike_usage.sql: e-bike share by neighborhood and trip length
+5. q5_new_vs_old_stations.sql: ridership at new stations compared with established ones
+6. q6_membership_by_income.sql: member share of trips by neighborhood income
+
+Run a query with `mysql -u root -p < queries/q1_residents_per_station.sql`. Call the procedure with `CALL sp_safety_gaps(100, 150, 4);` (no protected lane within 100 m, crashes within 150 m, busiest quarter of Boston stations).
 
 ## Data sources
 
@@ -74,4 +93,8 @@ Put each query in `queries/` as its own file (`q1_station_access.sql`, etc.). Co
 
 ## How we used AI
 
-Claude did the data cleaning, rolled census tracts up to neighborhoods, and built the tables from the raw files we downloaded. That included the spatial joins (matching stations to neighborhoods, lanes, MBTA stops, and crashes) and writing the schema and load scripts. We picked the topic, data sources, and research questions, decided what to keep and what to filter, and checked the results.
+Claude did the data cleaning, rolled census tracts up to neighborhoods, and built the tables from the raw files we downloaded. That included the spatial joins (matching stations to neighborhoods, lanes, MBTA stops, and crashes) and writing the schema and load scripts.
+
+Claude Code also wrote clean_views.sql and validate_views.sql, fixed load errors and warnings on a fresh MySQL install, drafted queries 1 to 3 and the sp_safety_gaps procedure, assembled the queries and output PDF, and made charts for the presentation.
+
+We picked the topic, data sources, and research questions, decided what to keep and what to filter, reviewed every query and its output, and checked the results. When a result didn't support a claim (for example, busy stations with a protected lane nearby have as many crashes as those without), we changed the question rather than the conclusion.

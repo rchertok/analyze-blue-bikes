@@ -7,12 +7,17 @@ DROP PROCEDURE IF EXISTS sp_safety_gaps;
 
 DELIMITER //
 
--- sp_safety_gaps: the Query 3 safety-gap list with adjustable thresholds.
+-- sp_safety_gaps: station-level companion to Query 3 (crash risk by neighborhood).
+-- Question: Which high ridership Boston stations have no protected bike lane nearby but have had bike crashes within a set distance?
+-- Owner: Rachel Chertok
 --   p_min_lane_m    a station counts as having no protected lane nearby if its nearest one is farther than this (meters)
 --   p_max_crash_m   count crashes since 2023 within this distance of the station (meters)
 --   p_min_quartile  lowest Boston ridership quartile to include (4 = busiest quarter only, 1 = all Boston stations)
--- Example: CALL sp_safety_gaps(100, 150, 4);   -- same as queries/q3_safety_gaps.sql
---          CALL sp_safety_gaps(200, 100, 3);   -- stricter lane gap, closer crashes, top half of stations
+-- Notes: A crash counts for the station it is closest to. Protected lanes come from the 2022 bike network, and SUPM
+--        paths (meaning uncertain) count as protected. Busy stations WITH a protected lane nearby have as many crashes,
+--        so treat the list as places to look, not proof that missing lanes cause crashes.
+-- Example: CALL sp_safety_gaps(100, 150, 4);   -- busiest quarter, no protected lane within 100m, crashes within 150m (36 stations)
+--          CALL sp_safety_gaps(200, 100, 3);   -- stricter lane gap, closer crashes, top half of stations (45 stations)
 CREATE PROCEDURE sp_safety_gaps(
     IN p_min_lane_m   INT,
     IN p_max_crash_m  INT,
