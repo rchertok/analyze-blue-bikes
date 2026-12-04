@@ -93,8 +93,18 @@ Run a query with `mysql -u root -p < queries/q1_residents_per_station.sql`. Call
 
 ## How we used AI
 
-Claude helped with the data cleaning, rolled census tracts up to neighborhoods, and built the tables from the raw files we downloaded. That included advising the spatial joins (matching stations to neighborhoods, lanes, MBTA stops, and crashes) and writing the schema and load scripts.
+We used Claude (Anthropic's AI assistant) in two places: a Claude chat to build the dataset, and Claude Code to build and query the database.
 
-Claude Code also wrote clean_views.sql and validate_views.sql, fixed load errors and warnings on a fresh MySQL install, helped with queries and the sp_safety_gaps procedure, assembled the queries and output PDF, and made charts for the presentation.
+**What Claude did**
 
-We picked the topic, data sources, and research questions, decided what to keep and what to filter, reviewed every query and its output, and checked the results. When a result didn't support a claim (for example, busy stations with a protected lane nearby have as many crashes as those without), we changed the question rather than the conclusion.
+- **Built the dataset (Claude chat).** From the raw files we downloaded, Claude cleaned the trip data, matched stations, bike lanes, MBTA stops and crashes to each other and to neighborhoods by location, rolled census tracts up to neighborhoods, and produced the CSVs in data/.
+- **Wrote the database code (Claude Code).** schema.sql, load.sql, clean_views.sql and validate_views.sql. It also fixed the errors and warnings we hit loading the data into MySQL.
+- **Wrote queries 1 to 3 and the stored procedure sp_safety_gaps**, following the style of the queries already in the repo.
+- **Assembled Bluebikes_Queries_and_Output.pdf** and made the charts and maps used in the presentation.
+
+**What we did**
+
+- Chose the topic, the data sources and the research questions.
+- Decided what to keep, what to filter out, and how to define things like "new station" and "near the T."
+- Reviewed every query and its output, and checked the numbers before using them.
+- Decided how to present the findings. When a result didn't support a claim, we changed the question rather than the conclusion. For example, busy stations with a protected bike lane nearby had as many crashes as those without one, so Query 3 compares crash rates by neighborhood instead of blaming missing lanes.
