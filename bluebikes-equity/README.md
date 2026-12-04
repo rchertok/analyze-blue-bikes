@@ -93,8 +93,8 @@ Run a query with `mysql -u root -p < queries/q1_residents_per_station.sql`. Call
 
 ## How we used AI
 
-Claude did the data cleaning, rolled census tracts up to neighborhoods, and built the tables from the raw files we downloaded. That included the spatial joins (matching stations to neighborhoods, lanes, MBTA stops, and crashes) and writing the schema and load scripts.
+Claude helped with the data cleaning, rolled census tracts up to neighborhoods, and built the tables from the raw files we downloaded. That included advising the spatial joins (matching stations to neighborhoods, lanes, MBTA stops, and crashes) and writing the schema and load scripts.
 
-Claude Code also wrote clean_views.sql and validate_views.sql, fixed load errors and warnings on a fresh MySQL install, drafted queries 1 to 3 and the sp_safety_gaps procedure, assembled the queries and output PDF, and made charts for the presentation.
+Claude Code also wrote clean_views.sql and validate_views.sql, fixed load errors and warnings on a fresh MySQL install, helped with queries and the sp_safety_gaps procedure, assembled the queries and output PDF, and made charts for the presentation.
 
 We picked the topic, data sources, and research questions, decided what to keep and what to filter, reviewed every query and its output, and checked the results. When a result didn't support a claim (for example, busy stations with a protected lane nearby have as many crashes as those without), we changed the question rather than the conclusion.
